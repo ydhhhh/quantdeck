@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 220 172" fill="none">
+<defs>
+ <linearGradient id="front" x1=".05" y1="0" x2="1" y2=".8"><stop stop-color="#8976fd"/><stop offset=".7" stop-color="#6e52f3"/><stop offset="1" stop-color="#5d3bea"/></linearGradient>
+ <linearGradient id="right" x1=".2" y1="1" x2=".9" y2=".05"><stop stop-color="#402abe"/><stop offset=".5" stop-color="#5436db"/><stop offset="1" stop-color="#7958fa"/></linearGradient>
+ <linearGradient id="top" x1=".05" y1="1" x2=".9" y2=".03"><stop stop-color="#b7a6ff"/><stop offset=".6" stop-color="#a28aff"/><stop offset="1" stop-color="#8264f6"/></linearGradient>
+ <linearGradient id="wfront" x1="0" y1="0" x2=".9" y2=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#ebeaff"/></linearGradient>
+ <linearGradient id="wright" x1="0" y1=".8" x2=".9" y2="0"><stop stop-color="#c1b2fc"/><stop offset="1" stop-color="#e4dfff"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1=".6" x2=".9" y2=".2"><stop stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>
+ <linearGradient id="dot" x1=".8" y1=".9" x2=".15" y2="0"><stop stop-color="#fff"/><stop offset=".64" stop-color="#fcfcff"/><stop offset="1" stop-color="#dad1ff"/></linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2=".9" y2=".9"><stop stop-color="#5942c7"/><stop offset="1" stop-color="#937afb"/></linearGradient>
+ <filter id="blur" x="-60%" y="-160%" width="220%" height="420%"><feGaussianBlur stdDeviation="6"/></filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.3"/></filter>
+ <path id="upper" d="M-46-23 Q-53-19-45-14L-8 6 Q0 11 9 6L46-14 Q54-19 46-23L8-44 Q0-48-8-44Z"/>
+ <path id="left" d="M-49.8-19 Q-50-15-44-12L-7 8 Q0 12 0 9V59 Q-3 59-9 56L-43 37 Q-50 33-50 23Z"/>
+ <path id="side" d="M49.8-19 Q50-15 44-12L7 8 Q0 12 0 9V59 Q3 59 9 56L43 37 Q50 33 50 23Z"/>
+ <path id="reflect" d="M-49-20Q-50-17-45-14L-7 7Q0 11 7 7L45-14Q50-17 49-20M0 9V56" stroke="url(#shine)" stroke-width="2.6" stroke-linecap="round"/>
+ <g id="pip"><circle cy="-.9" r="6" fill="#2614ab" fill-opacity=".23"/><circle r="5.65" fill="url(#dot)"/></g>
+ <g id="darkpip"><circle cy="1.2" r="6" fill="white" fill-opacity=".8"/><circle r="5.65" fill="url(#ink)"/></g>
+</defs>
+<path d="M19 116C71 166 193 148 205 91 213 57 172 33 136 31" stroke="#a896fc" stroke-opacity=".6" stroke-dasharray="3 4"/>
+<path d="M60 143C126 149 211 85 196 46 179 5 62 40 30 87" stroke="#fff" stroke-width="1.5" opacity=".85"/>
+<ellipse cx="139" cy="136" rx="47" ry="9" transform="rotate(-8 139 136)" fill="#7662e6" opacity=".24" filter="url(#blur)"/>
+<g transform="translate(133 71) rotate(14) scale(.94)">
+ <path d="M-49-17 0-43 49-17 48 29 0 58-49 27Z" fill="#7155f8"/>
+ <use xlink:href="#left" fill="url(#front)"/><use xlink:href="#side" fill="url(#right)"/><use xlink:href="#upper" fill="url(#top)"/>
+ <use xlink:href="#reflect"/>
+ <g transform="matrix(1 -.54 1 .54 0 -18)"><use xlink:href="#pip" transform="scale(1.17)"/></g>
+ <g transform="translate(-25 19) skewY(29)"><use xlink:href="#pip" x="-12" y="-12"/><use xlink:href="#pip" x="12" y="12"/><use xlink:href="#pip" x="12" y="-12"/><use xlink:href="#pip" x="-12" y="12"/><use xlink:href="#pip"/></g>
+ <g transform="translate(25 19) skewY(-29)"><use xlink:href="#pip" x="-12" y="12"/><use xlink:href="#pip"/><use xlink:href="#pip" x="12" y="-12"/></g>
+</g>
+<ellipse cx="82" cy="146" rx="32" ry="7" transform="rotate(-6 82 146)" fill="#806ce6" opacity=".34" filter="url(#blur)"/>
+<g transform="translate(75 110) rotate(-18) scale(.62)">
+ <path d="M-49-17 0-43 49-17 48 29 0 58-49 27Z" fill="#e6e3ff"/>
+ <use xlink:href="#left" fill="url(#wfront)"/><use xlink:href="#side" fill="url(#wright)"/><use xlink:href="#upper" fill="#fff"/>
+ <use xlink:href="#reflect"/>
+ <g transform="matrix(1 -.54 1 .54 0 -18)"><use xlink:href="#darkpip" x="-10" y="10"/><use xlink:href="#darkpip" x="10" y="-10"/><use xlink:href="#darkpip" x="10" y="10"/><use xlink:href="#darkpip" x="-10" y="-10"/></g>
+ <g transform="translate(-25 19) skewY(29)"><use xlink:href="#darkpip" transform="scale(1.28)"/></g>
+ <g transform="translate(25 19) skewY(-29)"><use xlink:href="#darkpip" x="-11" y="-11"/><use xlink:href="#darkpip" x="11" y="11"/></g>
+</g>
+<circle cx="54" cy="49" r="4" fill="#a491ff"/><circle cx="197" cy="110" r="3" fill="#fff"/><circle cx="177" cy="19" r="3.4" fill="#b6a9ff"/><circle cx="36" cy="134" r="1.8" fill="#8972f7"/>
+<path stroke="#b49eff" stroke-width="2.4" stroke-linecap="round" d="m32 74 8-3m-5-2 2 8m142 57 8 3m-5 2 2-8"/>
+</svg>
