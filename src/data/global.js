@@ -11,7 +11,7 @@ QB.add({
     ["gs08","Tower","GeeksforGeeks · 开发岗面试回顾","https://www.geeksforgeeks.org/interview-experiences/tower-research-interview-experience-set-2-software-developer/","面经","开发岗面经末题为三张牌比较，另涉及 TLB 与大页。系统题以题设参数为准。"],
     ["gs09","Tower","一亩三分地 · Developer 在线测评","https://www.1point3acres.com/bbs/thread-876098-1-1.html","面经","公开片段提到 Rolling String 的左右移位及标签层级查询。本站补充分隔符和区间规则。"],
     ["gs10","Tower","Interview Query · 量化实习回顾","https://www.interviewquery.com/guides/tower-research-capital-quantitative-analyst/experiences/2678","面经","经平台整理的候选人回忆提到等待首次掷出 6 的期望。"],
-    ["gs11","Tower","GeeksforGeeks · 有工作经验者面试回顾","https://www.geeksforgeeks.org/interview-experiences/tower-research-interview-experience-1-5-years-experienced/","面经","列出往返网格取分、24 小时时间运算等开发题，通过原帖所指的公开题型改编。"],
+    ["gs11","Tower","GeeksforGeeks · 有工作经验者面试回顾","https://www.geeksforgeeks.org/interview-experiences/tower-research-interview-experience-1-5-years-experienced/","面经","列出往返网格取分、24 小时时间运算等开发题。"],
     ["gs12","Tower","一亩三分地 · Tower 的 k 有序数组","https://www.1point3acres.com/bbs/thread-1027256-1-1.html","面经","论坛公司列表的公开摘要说明了 k 位移排序及其下界问题。帖子正文有积分限制。"],
     ["gs13","Optiver","一亩三分地 · QR 在线笔试回顾","https://www.1point3acres.com/bbs/forum.php?mod=viewthread&page=1&tid=1143268","面经","公开部分列出有序拆单、回测、限次报价和若干概率题。首次领先题在公平模型下期望发散，本站修正了仅列有限值的选项。"],
     ["gs14","Optiver","一亩三分地 · QR Intern 概率题回顾","https://www.1point3acres.com/bbs/thread-1142751-1-1.html","面经","来自公开片段的牌、骰子、环上游走和硬币题。本站明确独立性、牌点顺序及破产边界。"],
