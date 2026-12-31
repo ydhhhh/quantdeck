@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="QuantDeck 量化笔试与面试练习。按公司、考点和出处筛选单选题与判断题，自动复习错题，在本地保存学习进度。">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>QuantDeck · 量化面试题库</title>
+  <link rel="icon" href="./src/art/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/style.css">
+  <script defer src="./src/art/icons.js"></script>
+  <script defer src="./src/core.js"></script>
+  <script defer src="./src/data/puzzles.js"></script>
+  <script defer src="./src/data/domestic-a.js"></script>
+  <script defer src="./src/data/domestic-b.js"></script>
+  <script defer src="./src/data/global.js"></script>
+  <script defer src="./src/data/research.js"></script>
+  <script defer src="./src/data/rounds.js"></script>
+  <script defer src="./src/lab.js"></script>
+  <script defer src="./src/collections.js"></script>
+  <script defer src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header id="header"></header>
+  <div id="storage-warning" hidden role="alert"></div>
+  <main id="main" tabindex="-1"><p class="loading">正在打开本地题库…</p></main>
+  <footer id="footer"></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div role="status" aria-live="polite" id="toast"></div>
+  <input type="file" id="restore" accept="application/json,.json" hidden>
+  <noscript>本题库使用浏览器中的 JavaScript 判题。请启用 JavaScript 后重新打开。</noscript>
+</body>
+</html>
