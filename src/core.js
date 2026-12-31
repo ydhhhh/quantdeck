@@ -18,8 +18,8 @@ globalThis.QB = (() => {
       const src = sources.get(sid);
       if (!src || items.has(id)) throw Error('Source missing or duplicate '+id);
       const type = choices.length === 2 ? '判断题' : '单选题';
-      const label = relation === '拓展' ? '拓展练习' : ({'汇编':'汇编改编','官方':'官方公开题','面经':'面经改编','资料':'资料改编'})[src.kind];
-      const text = [id,src.firm,topic,topicsLong[topics.indexOf(topic)],title,body,src.name,levels[level],type,label].join(' ').toLowerCase();
+      const label = relation === '拓展' ? '拓展' : src.kind;
+      const text = [id,src.firm,topic,topicsLong[topics.indexOf(topic)],title,body,src.name,levels[level],type,label,relation].join(' ').toLowerCase();
       items.set(id, {id,sid,src,level,topic,title,body,choices,answer,solution,hint,relation,type,label,text});
     }
   }
