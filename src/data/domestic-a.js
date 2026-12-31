@@ -6,7 +6,7 @@ QB.add({
     ["as04","九坤","牛客 · 九坤量化开发一面","https://www.nowcoder.com/feed/main/detail/8ff64597c11e4272b742d0d1ec12647c?sourceSSR=enterprise","面经","复述了月首星期、两个孩子、Python 上下文管理和并发。月首问题需指定抽样范围。"],
     ["as05","九坤","QuantLab · 概率递推与组合优化","https://quantlabshark.github.io/read/material-037/","汇编","九坤章节。涵盖概率、回测、组合、研究设计和动态规划，开放题按题内条件判断。"],
     ["as06","九坤","QuantLab · 排列与状态压缩","https://quantlabshark.github.io/read/material-jiukun-2/","汇编","九坤第二组回忆材料，与前组重合的题型合并处理。"],
-    ["as07","九坤","一亩三分地 · 单机调度笔试回忆","https://www.1point3acres.com/bbs/forum.php?mod=viewthread&tid=997931","面经","有任务截止时间和先后依赖。原帖未记全输出，改编题明确问可行性或最早完成时间。"],
+    ["as07","九坤","一亩三分地 · 单机调度笔试回忆","https://www.1point3acres.com/bbs/forum.php?mod=viewthread&tid=997931","面经","任务有截止时间和先后依赖。原帖未记全输出要求，练习问可行性或最早完成时间。"],
     ["as08","九坤","一亩三分地 · 量化开发面试经历","https://www.1point3acres.com/bbs/forum.php?mod=viewthread&tid=1078960","面经","作者提到拓扑排序、模拟缓存及多核访问同一数组。具体数据与缓存规则由本题补充。"],
     ["as09","衍复","一亩三分地 · 上海衍复 QR 笔试","https://www.1point3acres.com/bbs/thread-993494-1-1.html","面经","采用公开文字部分的极值、多项式空间、蚂蚁和共线问题。未猜测图中缺失条件。"],
     ["as10","衍复","一亩三分地 · 2024 暑期青衿计划","https://www.1point3acres.com/bbs/thread-1054720-1-1.html","面经","原帖记录三道回归问题。明确含截距、总体极限和自变量相关性的具体条件。"],
