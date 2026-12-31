@@ -164,8 +164,8 @@ function shortcutPanel(){
 }
 function sourceCard(q){
   const s=q.src;
-  return `<div class="cite"><div class="together"><span>${icon('BookOpen',16)} ${h(s.firm)} · ${h(q.label)}</span>${s.url?`<a href="${h(s.url)}" target="_blank" rel="noopener noreferrer">查看来源 ${icon('ExternalLink',14)}</a>`:''}</div>
-  <b>${h(s.name)}</b><p>${h(s.desc)}</p>${q.id==='p001'?`<p>另有一篇<a class="inline" href="${h(sources.get('as32').url)}" target="_blank" rel="noopener noreferrer">九坤二面回忆</a>提到与此题相似的题目，未提供具体人数与完整规则。</p>`:''}${q.relation==='拓展'?'<p>本题围绕来源中的考点另行设计，不表示该公司曾考过此题。</p>':''}</div>`;
+  return `<div class="cite"><div class="together"><span>${icon('BookOpen',16)} ${h(s.firm)} · ${h(s.kind)}</span>${s.url?`<a href="${h(s.url)}" target="_blank" rel="noopener noreferrer">查看来源 ${icon('ExternalLink',14)}</a>`:''}</div>
+  <b>${h(s.name)}</b><p>${h(s.desc)}</p>${q.id==='p001'?`<p>另有一篇<a class="inline" href="${h(sources.get('as32').url)}" target="_blank" rel="noopener noreferrer">九坤二面回忆</a>提到与此题相似的题目，未提供具体人数与完整规则。</p>`:''}${q.relation==='拓展'?'<p>本题为拓展练习，仅参考材料中的考点。</p>':''}</div>`;
 }
 const isHosted=/^https?:$/.test(location.protocol);
 function shareRow(q){
@@ -277,7 +277,7 @@ function question(q,r){
     <div class="qbottom">
       <div class="row">
        ${!showAnswer&&!isExam?btn('hint',icon('Lightbulb',18)+(hint?'收起提示':'提示')+key('H'),'link','',`aria-expanded="${hint}"`):''}
-       ${isExam?'<span class="muted">交卷前可改选</span>':btn('source',icon('Info',16)+'<span>'+(q.src.firm==='经典题'?'经典题 · LeetCode':h(q.src.firm)+' · '+h(q.label))+'</span>','link cite-link',id)}
+       ${isExam?'<span class="muted">交卷前可改选</span>':btn('source',icon('Info',16)+'<span>'+h(q.src.firm)+'</span>','link cite-link',id,'title="查看题目来源"')}
       </div>
       <div class="row">
        ${!peek&&r.idx>0?btn('prev','上一题','secondary prev'):''}
@@ -289,7 +289,7 @@ function question(q,r){
 function practice(){
   const r=view(), q=current();
   return `<div class="together page-head">
-    <div class="page-title"><h1>${h(r.name)}</h1>${!peek?`<div class="position"><b>${pad(r.idx+1)}</b><span>/</span>${pad(r.ids.length)}</div>`:''}</div>
+    <div class="page-title"><h1>${h(r.name==='改编练习'?'专项练习':r.name)}</h1>${!peek?`<div class="position"><b>${pad(r.idx+1)}</b><span>/</span>${pad(r.ids.length)}</div>`:''}</div>
     <div class="row">${peek?btn('back',icon('Undo2',17)+(pairBase?'返回原题':'返回列表'),'secondary'):exam()?btn('end',icon('ClipboardCheck')+'交卷','secondary'):`${btn('again',icon('Shuffle',17)+'换一组','ghost')}${btn('custom',icon('SlidersHorizontal',17)+'练习设置','secondary')}`}</div>
   </div>
   <div class="desk">
@@ -326,7 +326,7 @@ function filtered(f,kind='bank'){
   if(kind==='stars'&&f.collection==='saved')arr.sort((a,b)=>data.marks.indexOf(b.id)-data.marks.indexOf(a.id));
   return arr;
 }
-const kindOpts=[['','全部来源'],['改编','仅可追溯改编'],['面经','候选人面经'],['汇编','第三方汇编'],['官方','官方公开题'],['资料','公开资料改编'],['拓展','仅拓展练习']];
+const kindOpts=[['','全部来源'],['改编','有题目出处'],['面经','候选人面经'],['汇编','第三方汇编'],['官方','官方公开题'],['资料','其他公开资料'],['拓展','拓展练习']];
 const topicOpts=[['','全部考点'],...topics.map((t,i)=>[t,topicsLong[i]])];
 const levelOpts=[['','全部难度'],...levels.slice(1).map((t,i)=>[String(i+1),t])];
 const typeOpts=[['','全部题型'],['单选题','单选题'],['判断题','判断题']];
@@ -368,7 +368,7 @@ function listRows(){
       <button type="button" class="row-title" ${action('open',id)}>
         <span class="topic-box">${icon(topicsIcons[topics.indexOf(q.topic)],21)}</span>
         <span class="info"><strong>${h(q.title)}${data.notes[id]?icon('NotebookPen',15):''}</strong>
-        <span>${h(q.src.firm)} · ${h(q.topic)} · ${levels[q.level]} · ${q.type} · ${q.label}</span>
+        <span>${h(q.src.firm)} · ${h(q.topic)} · ${levels[q.level]} · ${q.type}</span>
         ${page==='stars'&&data.notes[id]?`<span class="note-teaser">${h(data.notes[id])}</span>`:''}</span>
         <span class="status ${active?'warn':r?'positive':''}">${status}<span>${page==='wrong'?'错 '+r.errors+' 次':recent}</span></span>
       </button>
@@ -401,14 +401,14 @@ function sourceRows(){
   return firms.map(firm=>{
     const rows=records.filter(s=>s.firm===firm);
     if(!rows.length)return '';
-    const qs=ALL.filter(q=>q.src.firm===firm), adapted=qs.filter(q=>q.relation==='改编').length;
-    return `<div class="source-group"><div class="together"><div><h2>${h(firm)}</h2><small>${adapted?adapted+' 道改编':'仅拓展'}${adapted&&adapted<qs.length?' · '+(qs.length-adapted)+' 道拓展':''}</small></div>${btn('byfirm','查看全部 '+qs.length+' 题','link',firm)}</div>
+    const qs=ALL.filter(q=>q.src.firm===firm), extra=qs.filter(q=>q.relation==='拓展').length;
+    return `<div class="source-group"><div class="together"><div><h2>${h(firm)}</h2>${extra?`<small>${extra===qs.length?'仅拓展':'含 '+extra+' 道拓展'}</small>`:''}</div>${btn('byfirm','查看全部 '+qs.length+' 题','link',firm)}</div>
       ${rows.map(s=>{
-        const arr=qs.filter(q=>q.sid===s.id),n=arr.filter(q=>q.relation==='改编').length;
+        const count=qs.filter(q=>q.sid===s.id).length;
         return `<div class="source-row"><div class="source-info">
           ${pill(s.kind)} <a href="${h(s.url)}" target="_blank" rel="noopener noreferrer">${h(s.name)} ${icon('ExternalLink',15)}</a>
           <p>${h(s.desc)}</p></div>
-          ${btn('bysource',(n?n+' 改编':'')+(n&&n<arr.length?' · ':'')+(n<arr.length?arr.length-n+' 拓展':''),'secondary',s.id)}</div>`;
+          ${btn('bysource',count+' 题','secondary',s.id)}</div>`;
       }).join('')}</div>`;
   }).join('');
 }
@@ -417,11 +417,11 @@ function sourceScreen(){
   const focus=ALL.filter(q=>firmMatches(q.src.firm,'focus'));
   const direct=focus.filter(q=>q.relation==='改编');
   const practiceOnly=QB.firms.filter(firm=>!direct.some(q=>q.src.firm===firm));
-  return `<div class="page-head together"><div><h1>来源与覆盖</h1><p class="subtitle">${sources.size} 条来源记录 · ${n} 道改编 · ${ALL.length-n} 道拓展</p></div>${btn('nav',icon('Undo2',17)+'返回题库','secondary','bank')}</div>
+  return `<div class="page-head together"><div><h1>来源与覆盖</h1><p class="subtitle">${sources.size} 条来源 · ${n} 题有出处 · ${ALL.length-n} 道拓展</p></div>${btn('nav',icon('Undo2',17)+'返回题库','secondary','bank')}</div>
   <section class="card browser"><div class="source-text">
-  <div class="source-focus"><div><strong>重点 ${QB.firms.length} 家 · ${focus.length} 题</strong><p>其中 ${direct.length} 题有具体公开题目可追溯。${practiceOnly.length?h(practiceOnly.join('、'))+' 目前只收录拓展练习。':''}</p></div>
-  ${btn('focus','只看重点公司改编题'+icon('ChevronRight',16),'secondary')}</div>
-  <p>「改编」可对应到公开材料中的具体问题。候选人面经与第三方汇编均未经公司确认，官方公开谜题也不代表招聘真题。公开材料有缺项时，本站补全约定并独立给出解法。</p><p>「拓展」为围绕某个考点另行设计的练习。公司业务或岗位材料只用于确定训练方向。部分原链接可能需要登录或已发生变动。</p></div>
+  <div class="source-focus"><div><strong>重点 ${QB.firms.length} 家 · ${focus.length} 题</strong><p>其中 ${direct.length} 题可查到对应的公开题目。${practiceOnly.length?h(practiceOnly.join('、'))+' 目前只收录拓展练习。':''}</p></div>
+  ${btn('focus','查看这 '+direct.length+' 题'+icon('ChevronRight',16),'secondary')}</div>
+  <p>面经与汇编未经公司确认，官方谜题也未必用于招聘。拓展题仅参考相关考点。部分原文需登录查看。</p></div>
   <div class="filters source-filter" id="filters">${searchField(f,'搜索公司或来源')+select('firm',firmOpts,f.firm)+select('kind',[['','全部来源'],...['面经','汇编','官方','资料'].map(x=>[x,x])],f.kind)}</div>
   <div id="rows">${sourceRows()}</div></section>`;
 }
@@ -569,7 +569,7 @@ function newSet(f={}){
     if(f.sort!=='random')ids.sort((a,b)=>Number(stats.byId.has(a))-Number(stats.byId.has(b)));
   }
   ids=ids.slice(0,f.size==='all'?ids.length:Number(f.size)||20);
-  const name=f.mode==='exam'?'模拟笔试':f.scope==='wrong'||['error','due','missed','cleared'].includes(f.status)?'错题复习':f.status==='notes'||f.scope==='stars'&&f.collection==='notes'?'笔记复习':f.scope==='stars'||f.status==='saved'?'收藏练习':f.set?(setOpts.find(x=>x[0]===f.set)?.[1].split(' · ')[0]||'专题练习'):f.firm?(groups.get(f.firm)?.name||f.firm)+' 专项':f.topic?f.topic+' 专项':f.kind?f.kind+'练习':'综合练习';
+  const name=f.mode==='exam'?'模拟笔试':f.scope==='wrong'||['error','due','missed','cleared'].includes(f.status)?'错题复习':f.status==='notes'||f.scope==='stars'&&f.collection==='notes'?'笔记复习':f.scope==='stars'||f.status==='saved'?'收藏练习':f.set?(setOpts.find(x=>x[0]===f.set)?.[1].split(' · ')[0]||'专题练习'):f.firm?(groups.get(f.firm)?.name||f.firm)+' 专项':f.topic?f.topic+' 专项':f.kind==='改编'?'专项练习':f.kind?f.kind+'练习':'综合练习';
   pendingRun(ids,{name,minutes:f.mode==='exam'?Number(f.minutes)||30:0,config:f});
 }
 function finishRun(){
