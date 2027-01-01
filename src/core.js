@@ -17,11 +17,13 @@ globalThis.QB = (() => {
       const [id, sid, level, topic, title, body, choices, answer, solution, hint, relation] = row;
       const src = sources.get(sid);
       if (!src || items.has(id)) throw Error('Source missing or duplicate '+id);
+      // A yes/no question may use its own affirmative and negative wording. Never remap a saved choice.
+      const displayChoices = data.choiceLabels?.[id] || choices;
       const open = choices.length===0;
       const type = open ? '解答题' : choices.length === 2 ? '判断题' : '单选题';
       const label = relation === '拓展' ? '拓展' : src.kind;
       const text = [id,src.firm,topic,topicsLong[topics.indexOf(topic)],title,body,src.name,levels[level],type,label,relation].join(' ').toLowerCase();
-      items.set(id, {id,sid,src,level,topic,title,body,choices,answer,solution,hint,relation,type,open,label,text});
+      items.set(id, {id,sid,src,level,topic,title,body,choices,displayChoices,answer,solution,hint,relation,type,open,label,text});
     }
   }
   function dayKey(ms=Date.now()) {
