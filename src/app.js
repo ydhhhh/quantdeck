@@ -269,7 +269,7 @@ function comparison(q){
     <div class="together"><strong>${icon('GitBranch',17)} 变式对练</strong><span>${h(other.src.firm)} · ${other.id.toUpperCase()}</span></div>
     <p>${h(pair.takeaway)}</p>
     ${pairBase?`<details><summary>对照原题 · ${h(other.title)}</summary><p>${h(other.body)}</p>
-      <strong>原题答案　${h(other.choices[other.answer])}</strong><p>${h(other.solution)}</p></details>`:
+      <strong>原题答案　${h((other.displayChoices||other.choices)[other.answer])}</strong><p>${h(other.solution)}</p></details>`:
       btn('variant','练一练 · '+h(other.title)+icon('ChevronRight',15),'link',other.id)}
   </div>`;
 }
@@ -279,7 +279,7 @@ function lastMiss(q,history){
   const date=new Date(history.due);
   const next=history.due>Date.now()?`下一次复习在 ${dayKey(history.due).slice(5)} ${pad(date.getHours())}:${pad(date.getMinutes())}。`:'现在可以再做一次。';
   return `<div class="review-tip"><strong>错过 ${history.errors} 次 · ${history.active?'待掌握':'已掌握'}</strong>
-    <p>最近一次错选了「${h(q.choices[prev[1]])}」。${history.active?next+'到期后不看提示答对，复习进度才会前进。':''}</p></div>`;
+    <p>最近一次错选了「${h((q.displayChoices||q.choices)[prev[1]])}」。${history.active?next+'到期后不看提示答对，复习进度才会前进。':''}</p></div>`;
 }
 function promptText(body){
   // Leave intentional line breaks alone. Separate the final request from a long setup.
@@ -296,14 +296,15 @@ function question(q,r){
   const note=data.notes[id], star=marked(id), last=r.idx===r.ids.length-1;
   const history=stats.byId.get(id);
   const previous=showAnswer&&explain&&history?.errors?lastMiss(q,history):'';
-  const isFractions=q.choices.every(x=>/^([−-]?\d{1,4})\/(\d{1,4}|e|π)$/.test(x));
+  const shown=q.displayChoices||q.choices;
+  const isFractions=shown.every(x=>/^([−-]?\d{1,4})\/(\d{1,4}|e|π)$/.test(x));
   const controls=`<div class="qtools">${isExam?`<span class="timer exam">${icon('Timer',17)} <span id="time">--:--</span></span>`:btn('pause',icon('Clock3',16)+' <span id="time">'+clock(Math.floor(secs/1000))+'</span>','timer','',`title="${showAnswer?'本题用时':'暂停计时'}" ${showAnswer?'disabled':''}`)}
    <i></i>${!isExam?ib('note',note?'NotebookPen':'SquarePen',note?'编辑笔记 (N)':'写笔记 (N)','',note?'accent':''):''}
    ${ib('star','Bookmark',star?'取消收藏 (S)':'收藏本题 (S)',id,star?'saved':'',20,`aria-pressed="${star}"`)}</div>`;
   const options=order.map((orig,j)=>{
     const cls=showAnswer?(orig===q.answer?' good':orig===n?' bad':' quiet'):orig===n?' chosen':'';
     return `<button type="button" class="choice${cls}" ${action('choose',orig)} aria-pressed="${n===orig}" ${showAnswer?'disabled':''}>
-      <span class="letter">${letters[j]}</span><span class="option-text">${isFractions?optionText(q.choices[orig]):h(q.choices[orig])}</span>
+      <span class="letter">${letters[j]}</span><span class="option-text">${isFractions?optionText(shown[orig]):h(shown[orig])}</span>
       ${showAnswer&&orig===q.answer?icon('Check',21):showAnswer&&orig===n?icon('X',21):isExam&&orig===n?icon('CircleCheck',20):''}
     </button>`;
   }).join('');
