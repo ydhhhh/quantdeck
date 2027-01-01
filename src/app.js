@@ -5,14 +5,27 @@ const main = el('main'), modal=el('dialog');
 const {items,sources,topics,topicsLong,topicsIcons,levels,dayKey}=QB;
 const ALL = [...items.values()], sourceList=[...sources.values()];
 const firms=[...new Set([...QB.firms,...sourceList.map(s=>s.firm)])].filter(f=>ALL.some(q=>q.src.firm===f));
+const isCompany=f=>f!=='经典题'&&f!=='绿皮书';
 const groups=new Map([
   ['focus',{name:'重点 28 家',members:QB.firms}],
   ['cn25',{name:'国内重点 25 家',members:QB.firms.slice(0,25)}],
   ['intl3',{name:'海外重点 3 家',members:QB.firms.slice(25)}],
-  ['more',{name:'其他公司',members:firms.filter(f=>f!=='经典题'&&!QB.firms.includes(f))}]
+  ['global4',{name:'Jump、HRT、Citadel、Citadel Securities',members:['Jump Trading','HRT','Citadel','Citadel Securities']}],
+  ['more',{name:'其他公司',members:firms.filter(f=>isCompany(f)&&!QB.firms.includes(f))}]
 ]);
 const firmMatches=(name,filter)=>!filter||name===filter||!!groups.get(filter)?.members.includes(name);
-const aliases=new Map([['Jane Street','janestreet 简街'],['Tower','towerresearch tower research capital'],['半鞅','半鞍'],['幻方','highflyer high-flyer'],['九坤','ubiquant']]);
+const aliases=new Map([['Jane Street','janestreet 简街'],['Tower','towerresearch tower research capital'],['半鞅','半鞍'],['幻方','highflyer high-flyer'],['九坤','ubiquant'],
+  ['Jump Trading','jumptrading'],['HRT','hudson river trading hudsonrivertrading 哈德逊河'],
+  ['Citadel','citedal 城堡'],['Citadel Securities','citedal securities citadelsecurities 城堡证券'],
+  ['绿皮书','green book greenbook']]);
+const book=globalThis.QuantBook||new Map();
+const commute=new Map([...(globalThis.QuantCommute||[])].filter(([id])=>items.has(id)));
+const bookText=' 绿皮书 greenbook green book '+(sources.get('green')?.name||'');
+const curriculum=(size='20')=>({set:'featured',sort:'new',size,mode:'study'});
+const isShort=r=>r.config?.set==='featured'&&r.config.scope==='commute'&&!r.deadline;
+const wasOpening=r=>!r.config&&['精选练习','巧解精选'].includes(r.name);
+const runConfig=r=>r.config||(wasOpening(r)?curriculum():{});
+const oldSet=r=>['精选练习','巧解精选'].includes(r.name)&&r.ids.some(id=>!commute.has(id));
 function isMatch(query,firm,text){
   if(!query)return true;
   const body=text.toLowerCase()+' '+(aliases.get(firm)||'');
@@ -22,11 +35,12 @@ const decks=new Map(QuantSets.flatMap(t=>t.ids.map(id=>[id,t])));
 const sims=QuantLabDemo.labs;
 const comparisons=new Map();
 for(const [a,b,takeaway] of QuantPairs){
+  if(!items.has(a)||!items.has(b))continue;
   comparisons.set(a,{other:b,takeaway});
   comparisons.set(b,{other:a,takeaway});
 }
-const setOpts=[['','全部练习'],['featured','巧解精选 · '+decks.size+' 题'],['lab','有模拟验证 · '+sims.size+' 题'],['pairs','变式对练 · '+QuantPairs.length+' 对'],...QuantSets.map(s=>[s.key,s.name])];
-const opening = ['p001','a003','g009','b135','p011','g031','b013','a062','b151','g107','a021','p005','b041','g083','a048','b119','p024','a076','g134','g125'];
+const setOpts=[['','全部练习'],['featured','通勤精选 · '+commute.size+' 题'],['book','绿皮书 · '+book.size+' 题'],['lab','有模拟验证 · '+sims.size+' 题'],['pairs','变式对练 · '+comparisons.size/2+' 对'],...QuantSets.map(s=>[s.key,s.name])];
+const opening=[...commute.keys()].slice(0,20);
 const KEY='quantdeck.cn.v1', letters='ABCDEF';
 const tabs=[['practice','BookOpen','刷题练习'],['bank','Layers','题库'],['wrong','BookMarked','错题本'],['stars','Bookmark','收藏夹'],['progress','ChartColumn','学习记录']];
 const h = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -64,13 +78,15 @@ function save(){
 }
 function firstRun(){
   const ids=opening.filter(i=>items.has(i));
-  const first=QB.makeRun(ids.length?ids:ALL.slice(0,20).map(q=>q.id),{name:'精选练习',mix:data.prefs.shuffle});
+  const first=QB.makeRun(ids.length?ids:ALL.slice(0,20).map(q=>q.id),{name:'精选练习',mix:data.prefs.shuffle,config:curriculum()});
   if(first.order.p001)first.order.p001=items.get('p001').choices.map((_,idx)=>idx);
   return first;
 }
 if(!data.run)data.run=firstRun();
 let stats=QB.stats(data), page='practice', peek=null, lastList='bank', explain=false, hint=false, summary=!!data.run.finished;
-let pairBase=null;
+let pairBase=null, revealed=false;
+const covered=()=>isShort(view())&&view().config.mode==='think'&&!revealed&&!view().finished&&view().answers[current().id]==null;
+const shortButton=()=>btn('short',icon('Gem',16)+'通勤 5 题','secondary commute-btn');
 let qStart=0, paused=false, pending=null, pendingData=null, lastDate=dayKey(), lastStamp=0;
 const pages={bank:{},wrong:{collection:'active'},stars:{collection:'saved'},sources:{}};
 const view=()=>peek||data.run;
@@ -123,7 +139,7 @@ function render(top=false){
   if(active)squares.scrollTop=active.offsetTop-squares.offsetTop-(squares.clientHeight-active.offsetHeight)/2;
   if(el('time')) timer();
 }
-function resetPanels(){explain=false;hint=false;}
+function resetPanels(){explain=false;hint=false;revealed=false;}
 function nav(to){
   if(exam() && to!=='practice'){toast('模拟笔试进行中，请先交卷');return;}
   tickTime();save();
@@ -160,12 +176,15 @@ function roundCard(r){
   </section>`;
 }
 function shortcutPanel(){
-  return `<div class="keys-mini">${key('A')}–${key('F')} 选项 <i></i>${key('↵')} 下一题 <i></i>${key('E')} 解析</div>`;
+  return `<div class="keys-mini">${covered()?key('V')+' 显示选项':key('A')+'–'+key('F')+' 选项'} <i></i>${key('↵')} 下一题 <i></i>${key('E')} 解析</div>`;
 }
 function sourceCard(q){
-  const s=q.src;
+  const s=q.src, pages=book.get(q.id);
+  if(s.id==='green'&&pages)return `<div class="cite"><div class="together"><span class="book-page">${icon('BookOpen',16)} 绿皮书 · 第 ${h(pages)} 页</span><a href="${h(s.url)}" target="_blank" rel="noopener noreferrer">查看书目 ${icon('ExternalLink',14)}</a></div>
+    <b>${h(s.name)}</b>${q.relation==='拓展'?'<p>根据本页考点设计的拓展题。</p>':''}</div>`;
+  const reading=pages?`<p class="book-page">同类题见<a class="inline" href="${h(sources.get('green').url)}" target="_blank" rel="noopener noreferrer">《绿皮书》</a> · 第 ${h(pages)} 页</p>`:'';
   return `<div class="cite"><div class="together"><span>${icon('BookOpen',16)} ${h(s.firm)} · ${h(s.kind)}</span>${s.url?`<a href="${h(s.url)}" target="_blank" rel="noopener noreferrer">查看来源 ${icon('ExternalLink',14)}</a>`:''}</div>
-  <b>${h(s.name)}</b><p>${h(s.desc)}</p>${q.id==='p001'?`<p>另有一篇<a class="inline" href="${h(sources.get('as32').url)}" target="_blank" rel="noopener noreferrer">九坤二面回忆</a>提到与此题相似的题目，未提供具体人数与完整规则。</p>`:''}${q.relation==='拓展'?'<p>本题为拓展练习，仅参考材料中的考点。</p>':''}</div>`;
+  <b>${h(s.name)}</b>${reading}<p>${h(s.desc)}</p>${q.id==='p001'?`<p>另有一篇<a class="inline" href="${h(sources.get('as32').url)}" target="_blank" rel="noopener noreferrer">九坤二面回忆</a>提到与此题相似的题目，未提供具体人数与完整规则。</p>`:''}${q.relation==='拓展'?'<p>本题为拓展练习，仅参考材料中的考点。</p>':''}</div>`;
 }
 const isHosted=/^https?:$/.test(location.protocol);
 function shareRow(q){
@@ -256,6 +275,7 @@ function question(q,r){
     </div>`:'';
   const solution=showAnswer&&explain?`<section id="solution" class="solution"><h3>${icon('BookOpenCheck',19)} 解题思路</h3>
     ${q.solution.split(/\n+/).map(s=>`<p>${h(s)}</p>`).join('')}
+    ${commute.has(id)?`<aside class="insight"><strong>${icon('Lightbulb',17)} 举一反三</strong><p>${h(commute.get(id))}</p></aside>`:''}
     ${previous}
     ${sims.has(q.id)?`<div class="experiment" id="experiment">${labWidget(q.id)}</div>`:''}
     ${comparison(q)}
@@ -271,7 +291,7 @@ function question(q,r){
     </div>
     <div class="qtitle"><h2>${h(q.title)}</h2></div>
     <div class="prompt">${h(q.body)}</div>
-    <div class="options ${q.type==='判断题'?'binary':''}" role="group" aria-label="选择答案">${options}</div>
+    ${covered()?`<div class="covered">${btn('reveal',icon('Eye',18)+'显示选项'+key('V'),'secondary')}</div>`:`<div class="options ${q.type==='判断题'?'binary':''}" role="group" aria-label="选择答案">${options}</div>`}
     ${hint&&!showAnswer&&!isExam?`<aside class="hint">${icon('Lightbulb',18)}<span>${h(q.hint)}</span></aside>`:''}
     ${feedback}${solution}
     <div class="qbottom">
@@ -287,10 +307,11 @@ function question(q,r){
   </article>`;
 }
 function practice(){
-  const r=view(), q=current();
-  return `<div class="together page-head">
-    <div class="page-title"><h1>${h(r.name==='改编练习'?'专项练习':r.name)}</h1>${!peek?`<div class="position"><b>${pad(r.idx+1)}</b><span>/</span>${pad(r.ids.length)}</div>`:''}</div>
-    <div class="row">${peek?btn('back',icon('Undo2',17)+(pairBase?'返回原题':'返回列表'),'secondary'):exam()?btn('end',icon('ClipboardCheck')+'交卷','secondary'):`${btn('again',icon('Shuffle',17)+'换一组','ghost')}${btn('custom',icon('SlidersHorizontal',17)+'练习设置','secondary')}`}</div>
+  const r=view(), q=current(), think=r.config?.mode==='think';
+  const shortcut=isShort(r)?btn('think',icon(think?'EyeOff':'Eye',16)+'先想后选','secondary commute-btn','',`aria-pressed="${think}" title="${think?'已开启，点按后每题直接显示选项':'开启后每题先只看题干'}"`):shortButton();
+  return `<div class="together page-head run-head">
+    <div class="page-title"><h1>${h(oldSet(r)?'上次练习':r.name==='改编练习'?'专项练习':r.name)}</h1>${!peek?`<div class="position"><b>${pad(r.idx+1)}</b><span>/</span>${pad(r.ids.length)}</div>`:''}</div>
+    <div class="row">${peek?btn('back',icon('Undo2',17)+(pairBase?'返回原题':'返回列表'),'secondary'):exam()?btn('end',icon('ClipboardCheck')+'交卷','secondary'):`${shortcut}${btn('again',icon('Shuffle',17)+'换一组','ghost')}${btn('custom',icon('SlidersHorizontal',17)+'练习设置','secondary')}`}</div>
   </div>
   <div class="desk">
     <div>${question(q,r)}${!exam()?shortcutPanel():''}</div>
@@ -308,8 +329,8 @@ function matches(q,f,kind='bank'){
     if(f.collection==='cleared'&&r.active)return false;
   }
   if(kind==='stars'&&!(f.collection==='notes'?!!data.notes[q.id]:marked(q.id)))return false;
-  if(f.set && !(f.set==='featured'?decks.has(q.id):f.set==='lab'?sims.has(q.id):f.set==='pairs'?comparisons.has(q.id):decks.get(q.id)?.key===f.set))return false;
-  if(f.query&&!isMatch(f.query,q.src.firm,q.text+' '+(data.notes[q.id]||'')))return false;
+  if(f.set && !(f.set==='featured'?commute.has(q.id):f.set==='book'?book.has(q.id):f.set==='lab'?sims.has(q.id):f.set==='pairs'?comparisons.has(q.id):decks.get(q.id)?.key===f.set))return false;
+  if(f.query&&!isMatch(f.query,q.src.firm,q.text+' '+(data.notes[q.id]||'')+(book.has(q.id)?bookText:'')))return false;
   if(!firmMatches(q.src.firm,f.firm) || f.topic&&q.topic!==f.topic || f.level&&String(q.level)!==f.level || f.type&&q.type!==f.type || f.source&&q.sid!==f.source)return false;
   if(f.kind==='改编'||f.kind==='拓展'){
     if(q.relation!==f.kind)return false;
@@ -319,7 +340,12 @@ function matches(q,f,kind='bank'){
   return true;
 }
 function filtered(f,kind='bank'){
-  const arr=ALL.filter(q=>matches(q,f,kind));
+  let arr=ALL.filter(q=>matches(q,f,kind));
+  if(f.set==='featured'||f.set==='book'){
+    const order=f.set==='featured'?commute:book;
+    const eligible=new Set(arr.map(q=>q.id));
+    arr=[...order.keys()].filter(id=>eligible.has(id)).map(id=>items.get(id));
+  }
   if(f.set==='pairs'){const order=[...comparisons.keys()];arr.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));}
   if(f.set?.startsWith('deck')){const order=QuantSets.find(d=>d.key===f.set)?.ids||[];arr.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));}
   if(kind==='wrong')arr.sort((a,b)=>stats.byId.get(b.id).lastError-stats.byId.get(a.id).lastError);
@@ -331,7 +357,7 @@ const topicOpts=[['','全部考点'],...topics.map((t,i)=>[t,topicsLong[i]])];
 const levelOpts=[['','全部难度'],...levels.slice(1).map((t,i)=>[String(i+1),t])];
 const typeOpts=[['','全部题型'],['单选题','单选题'],['判断题','判断题']];
 const statusOpts=[['','全部状态'],['new','未作答'],['done','已作答'],['error','错题本'],['due','到期错题'],['cleared','已掌握错题'],['missed','全部错过'],['saved','已收藏'],['notes','有笔记']];
-const firmOpts=[['','全部公司'],...[...groups.keys(),...firms].map(t=>[t,(groups.get(t)?.name||t)+' ('+ALL.filter(q=>firmMatches(q.src.firm,t)).length+')'])];
+const firmOpts=[['','全部公司'],...[...groups.keys(),...firms].map(t=>[t,(groups.get(t)?.name||(t==='绿皮书'?'绿皮书主来源':t))+' ('+ALL.filter(q=>firmMatches(q.src.firm,t)).length+')'])];
 const sizeOpts=[5,10,15,20,30,50,80,100].map(n=>[String(n),n+' 题']).concat([['all','全部匹配题']]);
 function searchField(f,placeholder='搜索题号、题干、公司或笔记'){
   return `<label class="search-field">${icon('Search',17)}<input type="search" name="query" value="${h(f.query)}" placeholder="${placeholder}" aria-label="${placeholder}" maxlength="150" autocomplete="off"></label>`;
@@ -353,7 +379,10 @@ function listRows(){
   const total=page==='bank'?ALL.length:filtered({collection:f.collection},page).length;
   f.p=Math.min(f.p||1,Math.max(1,Math.ceil(n/perPage(f))));
   const deck=QuantSets.find(s=>s.key===f.set);
-  const tools=`${deck?`<div class="deck-tip">${icon('Lightbulb',17)} ${h(deck.tip)}</div>`:''}<div class="list-head together"><span>匹配 <b>${n}</b> 题${f.source?' · '+h(sources.get(f.source)?.name):''}</span>
+  const isWholeSet=f.set==='featured'&&commute.size===n;
+  const lead=f.set==='featured'?`<div class="deck-tip commute-tip"><span>适合心算和推理。展开解析看「举一反三」。</span>${isWholeSet?shortButton():''}</div>`:
+    f.set==='book'?`<div class="deck-tip">${icon('BookOpen',17)}<span>《A Practical Guide to Quantitative Finance Interviews》 · 按书中页码排列</span></div>`:'';
+  const tools=`${lead}${deck?`<div class="deck-tip">${icon('Lightbulb',17)} ${h(deck.tip)}</div>`:''}<div class="list-head together"><span>匹配 <b>${n}</b> 题${f.source?' · '+h(sources.get(f.source)?.name):''}</span>
   <div class="row">${btn('clear','重置筛选','link')}
   ${btn('practiceList',icon('Play',15)+'练习所选题目','primary small-main','',n?'':'disabled')}</div></div>`;
   if(!n){
@@ -368,7 +397,7 @@ function listRows(){
       <button type="button" class="row-title" ${action('open',id)}>
         <span class="topic-box">${icon(topicsIcons[topics.indexOf(q.topic)],21)}</span>
         <span class="info"><strong>${h(q.title)}${data.notes[id]?icon('NotebookPen',15):''}</strong>
-        <span>${h(q.src.firm)} · ${h(q.topic)} · ${levels[q.level]} · ${q.type}</span>
+        <span>${f.set==='book'?'第 '+h(book.get(id))+' 页':h(q.src.firm)} · ${h(q.topic)} · ${levels[q.level]} · ${q.type}</span>
         ${page==='stars'&&data.notes[id]?`<span class="note-teaser">${h(data.notes[id])}</span>`:''}</span>
         <span class="status ${active?'warn':r?'positive':''}">${status}<span>${page==='wrong'?'错 '+r.errors+' 次':recent}</span></span>
       </button>
@@ -379,14 +408,14 @@ function listRows(){
 }
 function bank(){
   const f=pages[page], title=tabs.find(([id])=>id===page)[2], count=page==='wrong'?stats.wrong.length:page==='bank'?ALL.length:data.marks.length;
-  const desc=page==='bank'?`${firms.filter(x=>x!=='经典题').length} 家公司及经典题 · ${topics.length} 类考点`:page==='wrong'?'答错即收录。到期后不看提示答对一次，隔 24 小时再答对一次即移入已掌握。':'收藏题目和个人笔记均保存在当前浏览器。';
+  const desc=page==='bank'?`${firms.filter(isCompany).length} 家公司、绿皮书与经典题 · ${topics.length} 类考点`:page==='wrong'?'答错即收录。到期后不看提示答对一次，隔 24 小时再答对一次即移入已掌握。':'收藏题目和个人笔记均保存在当前浏览器。';
   const modes=page==='wrong'?[['active','待掌握'],['due','到期复习'],['cleared','已掌握'],['all','全部错过']]:page==='stars'?[['saved','我的收藏'],['notes','我的笔记']]:[];
   return `<div class="page-head together"><div><div class="page-title"><h1>${title}</h1>${pill(count+' 题','purple')}</div><p class="subtitle">${desc}</p></div>
     ${page==='bank'?btn('nav',icon('BookOpen',17)+'来源与覆盖','secondary','sources'):''}</div>
     <section class="card browser">
     ${modes.length?`<div class="switcher">${modes.map(([k,label])=>btn('collection',label+' '+filtered({collection:k},page).length,k===f.collection?'on':'',k)).join('')}</div>`:''}
-    ${page==='bank'?`<div class="switcher sets">${btn('deck','全部题目',!f.set?'on':'','')+btn('deck',icon('Gem',16)+'巧解精选 '+decks.size,f.set==='featured'||f.set?.startsWith('deck')?'on':'','featured')+btn('deck',icon('Dices',16)+'模拟验证 '+sims.size,f.set==='lab'?'on':'','lab')}
-    ${select('set',[['','按解题方法练习'],...setOpts.slice(3)],f.set,'','deck-select')}</div>`:''}
+    ${page==='bank'?`<div class="switcher sets">${btn('deck','全部题目',!f.set?'on':'','')+btn('deck',icon('Gem',16)+'通勤精选 '+commute.size,f.set==='featured'?'on':'','featured')+btn('deck',icon('BookOpen',16)+'绿皮书 '+book.size,f.set==='book'?'on':'','book')+btn('deck',icon('Dices',16)+'模拟验证 '+sims.size,f.set==='lab'?'on':'','lab')}
+    ${select('set',[['','方法专题与对练'],...setOpts.slice(4)],f.set,'','deck-select')}</div>`:''}
     <div class="filters" id="filters">
       ${searchField(f)}${select('firm',firmOpts,f.firm)}${select('topic',topicOpts,f.topic)}
       ${select('level',levelOpts,f.level)}${select('type',typeOpts,f.type)}${select('kind',kindOpts,f.kind)}
@@ -455,7 +484,7 @@ function progress(){
 }
 function resultScreen(){
   const r=view(), t=QB.tally(r), mins=Object.values(r.elapsed).reduce((a,b)=>a+b,0);
-  return `<div class="page-head together"><h1>${r.deadline?'笔试成绩':'练习小结'}</h1>${btn('custom',icon('SlidersHorizontal',17)+'新练习','secondary')}</div>
+  return `<div class="page-head together"><h1>${r.deadline?'笔试成绩':'练习小结'}</h1><div class="row">${isShort(r)?'':shortButton()}${btn('custom',icon('SlidersHorizontal',17)+'新练习','secondary')}</div></div>
     <section class="card summary"><span class="medal">${icon('Award',31)}</span>
     <h2>${t.done?`答对 ${t.good} 题，共 ${t.total} 题`:'本组没有提交答案'}</h2>
     <p>${r.deadline?'得分率 '+pct(t.good,t.total):'已答正确率 '+pct(t.good,t.done)} · 用时 ${labelTime(Math.round(mins/1000))}</p>
@@ -486,7 +515,7 @@ function ask(title,message,a,yes='确定',val='',style='primary'){
 function keyHelp(){
   const entries=[
     [['1','–','6'],'选择对应选项'],[['A','–','F'],'按字母选择'],[['Enter','空格'],'下一题或结束本组'],[['←','→'],'上一题或下一题'],
-    [['E'],'判题后查看或收起解析'],[['H'],'查看或收起提示'],[['S'],'收藏或取消收藏'],[['N'],'记录解题笔记'],[['?'],'快捷键帮助'],[['Esc'],'关闭弹窗']
+    [['V'],'通勤 5 题中显示选项'],[['E'],'判题后查看或收起解析'],[['H'],'查看或收起提示'],[['S'],'收藏或取消收藏'],[['N'],'记录解题笔记'],[['?'],'快捷键帮助'],[['Esc'],'关闭弹窗']
   ];
   showModal('键盘快捷键',entries.map(([keys,t])=>`<div class="shortcut-line"><span>${t}</span><div>${keys.map(x=>x==='–'?x:key(x)).join(' ')}</div></div>`).join('')+'<p class="muted">普通练习选中即判题。作答前按 E 会选择第 5 项（若有），判题后按 E 切换解析。模拟笔试可改选，交卷后才能查看答案和解析。</p>');
 }
@@ -525,7 +554,7 @@ function custom(f={}){
       ${select('level',levelOpts,f.level,'难度')+select('type',typeOpts,f.type,'题型')}
       ${select('kind',kindOpts,f.kind,'来源')+select('status',statusOpts,f.status,'练习范围')}
       ${select('size',sizeOpts,f.size||'20','题量')+select('sort',[['new','未做优先'],['random','完全随机'],['ordered','题库顺序']],f.sort,'出题顺序','order-conf')}
-      ${select('set',setOpts,f.set,'精选专题','sets-conf')}
+      ${select('set',setOpts,f.set,'题组','sets-conf')}
       ${select('minutes',[5,10,15,20,30,45,60,90,120].map(x=>[String(x),x+' 分钟']),f.minutes||'30','笔试时长','duration')}
       ${sources.has(f.source)?select('source',[['','不指定材料'],[f.source,sources.get(f.source).name]],f.source,'指定材料','by-source'):''}
       ${f.query?searchField(f,'清空可取消关键词筛选'):''}
@@ -560,16 +589,25 @@ function startRun(){
   data.run=QB.makeRun(pending.ids,{...pending.args,mix:data.prefs.shuffle});
   pairBase=null;peek=null;pending=null;page='practice';summary=false;resetPanels();update();render(true);
 }
-function newSet(f={}){
+function newSet(f={},again=false){
   const pool=filtered(f,f.scope||'bank');
   if(!pool.length){closeModal();toast('没有更多符合条件的题目，请重新选择练习范围');custom({...f,status:''});return;}
   let ids=pool.map(q=>q.id);
-  if(f.sort!=='ordered'){
+  if(f.set==='featured'&&f.sort!=='random'){
+    // Preserve the five-question sequences. Rotate on skip even if the user did not answer.
+    const prior=again?data.run.ids:[], offset=ids.indexOf(prior.at(-1))+1;
+    if(offset)ids=ids.slice(offset).concat(ids.slice(0,offset));
+    if(f.sort!=='ordered'){
+      const recent=new Set(prior);
+      ids.sort((a,b)=>Number(recent.has(a))-Number(recent.has(b))||
+        (stats.byId.get(a)?.last||0)-(stats.byId.get(b)?.last||0));
+    }
+  }else if(f.sort!=='ordered'){
     ids=QB.shuffle(ids);
     if(f.sort!=='random')ids.sort((a,b)=>Number(stats.byId.has(a))-Number(stats.byId.has(b)));
   }
   ids=ids.slice(0,f.size==='all'?ids.length:Number(f.size)||20);
-  const name=f.mode==='exam'?'模拟笔试':f.scope==='wrong'||['error','due','missed','cleared'].includes(f.status)?'错题复习':f.status==='notes'||f.scope==='stars'&&f.collection==='notes'?'笔记复习':f.scope==='stars'||f.status==='saved'?'收藏练习':f.set?(setOpts.find(x=>x[0]===f.set)?.[1].split(' · ')[0]||'专题练习'):f.firm?(groups.get(f.firm)?.name||f.firm)+' 专项':f.topic?f.topic+' 专项':f.kind==='改编'?'专项练习':f.kind?f.kind+'练习':'综合练习';
+  const name=f.mode==='exam'?'模拟笔试':f.scope==='commute'?'通勤 5 题':f.scope==='wrong'||['error','due','missed','cleared'].includes(f.status)?'错题复习':f.status==='notes'||f.scope==='stars'&&f.collection==='notes'?'笔记复习':f.scope==='stars'||f.status==='saved'?'收藏练习':f.set==='featured'?'精选练习':f.set?(setOpts.find(x=>x[0]===f.set)?.[1].split(' · ')[0]||'专题练习'):f.firm?(groups.get(f.firm)?.name||f.firm)+' 专项':f.topic?f.topic+' 专项':f.kind==='改编'?'专项练习':f.kind?f.kind+'练习':'综合练习';
   pendingRun(ids,{name,minutes:f.mode==='exam'?Number(f.minutes)||30:0,config:f});
 }
 function finishRun(){
@@ -613,6 +651,7 @@ function toggleStar(id){
 function choose(n){
   tickTime();
   const q=current(),r=view();
+  if(covered()){toast('请先显示选项');return;}
   if(exam()&&Date.now()>=r.deadline){finishRun();return;}
   if(!QB.choose(data,r,q.id,n))return;
   hint=false;explain=false;update();render();
@@ -669,9 +708,19 @@ function act(a,v=''){
     case 'end':end();break;
     case 'finish':finishRun();break;
     case 'start':startRun();break;
-    case 'again':newSet(data.run.config||{});break;
-    case 'custom':custom(data.run.config||{});break;
-    case 'redo':pendingRun(r.ids.filter(id=>r.answers[id]!==items.get(id).answer),{name:'本组重练'});break;
+    case 'short':
+      if(!exam())newSet({...curriculum('5'),scope:'commute',mode:'think'});
+      break;
+    case 'think':
+      if(!isShort(r))break;
+      tickTime();r.config.mode=r.config.mode==='think'?'study':'think';
+      revealed=false;save();render();break;
+    case 'reveal':
+      if(covered()){tickTime();revealed=true;render();}
+      break;
+    case 'again':newSet(runConfig(data.run),true);break;
+    case 'custom':custom(runConfig(data.run));break;
+    case 'redo':pendingRun(r.ids.filter(id=>r.answers[id]!==items.get(id).answer),{name:'本组重练',config:runConfig(r).set==='featured'?runConfig(r):null});break;
     case 'open':
       lastList=page;peek=QB.makeRun([v],{name:'单题练习',mix:data.prefs.shuffle});summary=false;nav('practice');break;
     case 'collection':pages[page]={...pages[page],collection:v,p:1};render();break;
@@ -754,7 +803,7 @@ document.addEventListener('keydown',e=>{
   // E selects the fifth answer while a question is open, and toggles the reasoning after grading.
   if(k==='E'&&!exam()&&(view().finished||view().answers[current().id]!=null)){e.preventDefault();act('explain');return;}
   const idx=/^[1-6]$/.test(k)?Number(k)-1:letters.indexOf(k);
-  const cmd={ARROWLEFT:'prev',ARROWRIGHT:'next',ENTER:'next',' ':'next',H:'hint',N:'note',S:'star',E:'explain'}[k];
+  const cmd={V:'reveal',ARROWLEFT:'prev',ARROWRIGHT:'next',ENTER:'next',' ':'next',H:'hint',N:'note',S:'star',E:'explain'}[k];
   if(idx>=0&&idx<current().choices.length){e.preventDefault();choose(view().order[current().id][idx]);}
   else if(cmd){e.preventDefault();act(cmd);}
 });
@@ -771,6 +820,12 @@ window.addEventListener('storage',e=>{
   }catch(err){storeWarning('另一个窗口的记录无法读取，请先导出备份。');locked=true;}
 });
 function readQuestionLink(){
+  const set=({'#commute':'featured','#book':'book'})[location.hash];
+  if(set&&!exam()){
+    closeModal();pages.bank={set};nav('bank');
+    try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}
+    return;
+  }
   const found=/^#q=([a-z][a-z0-9-]*)$/i.exec(location.hash);
   if(!found)return;
   const id=found[1].toLowerCase();
