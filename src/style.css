@@ -639,3 +639,43 @@ textarea{display:block;border:1px solid var(--edge);border-radius:10px;padding:1
 .contrast-block summary{cursor:pointer;color:var(--brand-ink)}
 .contrast-block details[open]{margin-top:10px;border-top:1px solid var(--line);padding-top:11px}
 @media(max-width:560px){.contrast-block{padding:12px}}
+
+/* Five-question practice and notes revealed after grading. */
+.run-head{flex-wrap:wrap}
+.run-head .row{margin-left:auto}
+.commute-btn:not([aria-pressed=false]){color:var(--brand-ink);background:var(--brand-bg);border-color:transparent;box-shadow:none}
+.commute-btn[aria-pressed=false]{color:var(--dim)}
+.commute-btn[aria-pressed=true]::after{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.covered{margin-top:24px;padding:22px 16px;text-align:center;background:var(--subtle);border:1px dashed var(--edge);border-radius:13px}
+.covered .btn{min-height:46px;min-width:170px;color:var(--brand-ink)}
+.insight{margin-top:17px;background:var(--brand-bg);padding:14px 18px;border-radius:12px;color:var(--text);font-size:.96rem;line-height:1.78}
+.insight strong{display:flex;align-items:center;gap:6px;font-weight:610;font-size:.9rem;color:var(--brand-ink)}
+.solution .insight p{margin-top:4px}
+.cite .book-page{color:var(--brand-ink)}
+.commute-tip{justify-content:space-between}
+.commute-tip .commute-btn{min-height:37px;background:var(--card)}
+@media(max-width:840px){
+  .run-head .row{gap:6px}
+  .run-head .btn{padding-inline:10px}
+  .switcher.sets{gap:4px}
+  .switcher.sets .btn{padding-inline:8px}
+}
+@media(max-width:600px){
+  .run-head .row:has(.commute-btn){width:100%;justify-content:space-between}
+  .run-head .row:has(.commute-btn) [data-act=again]{margin-left:auto}
+  .run-head .row:has(.commute-btn) .btn{min-height:38px}
+  .commute-tip{font-size:.85rem;line-height:1.6;padding:10px 12px;gap:10px}
+  .commute-tip .btn{padding-inline:10px;font-size:.83rem}
+  .insight{padding:13px 14px}
+  .switcher.sets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .switcher.sets .btn{font-size:.86rem;min-height:39px;padding:6px}
+  .sets .deck-select{grid-column:1/-1}
+  .switcher.sets .btn svg{display:inline-block}
+  .covered{padding:18px 12px}
+  .covered .btn{width:100%}
+}
+@media(max-width:379px){
+  .run-head .row:has(.commute-btn) .btn{padding-inline:7px}
+  .run-head .row:has(.commute-btn) .btn svg{display:none}
+  .commute-tip .btn svg{display:none}
+}
